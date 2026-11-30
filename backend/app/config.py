@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     camera_vfov_deg: float = Field(default=62.0, gt=0, lt=180)
 
     max_upload_mb: float = Field(default=10.0, gt=0)
+    monitor_capacity: int = Field(default=50, gt=0)
     cors_origins: list[str] = ["*"]
 
     @field_validator("yolo_weights_path", "cnn_weights_path", "unet_weights_path")

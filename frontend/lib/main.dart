@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'screens/analyze_home_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/monitoring_screen.dart';
 import 'screens/about_screen.dart';
 import 'themes/app_theme.dart';
 import 'widgets/bottom_navigation.dart';
@@ -32,6 +33,7 @@ class _FireScopeShellState extends State<FireScopeShell> {
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(index: selected, children: [
       const AnalyzeHomeScreen(),
+      const MonitoringScreen(),
       HistoryScreen(onAnalyzeAnother: () => setState(() => selected = 0)),
       const AboutScreen(),
     ]),

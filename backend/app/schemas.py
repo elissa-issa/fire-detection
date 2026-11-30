@@ -1,12 +1,18 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app import strings
 from app.models.types import BoxLabel, CnnLabel, ModelKind, Verdict
 
 
 class AnalyzeParams(BaseModel):
     drone_height_m: float | None = Field(default=None, gt=0)
+
+
+class MonitorFrameParams(AnalyzeParams):
+    source: str = Field(default=strings.MONITOR_DEFAULT_SOURCE, min_length=1, max_length=64)
 
 
 class BoxOut(BaseModel):
@@ -56,6 +62,20 @@ class AnalyzeResponse(BaseModel):
     annotated_image_png_base64: str
     timings_ms: TimingsOut
     models: ModelStatusOut
+
+
+class MonitorEventOut(BaseModel):
+    id: int
+    source: str
+    file_name: str
+    received_at: datetime
+    alert: bool
+    analysis: AnalyzeResponse
+
+
+class MonitorEventsResponse(BaseModel):
+    last_id: int
+    events: list[MonitorEventOut]
 
 
 class HealthResponse(BaseModel):

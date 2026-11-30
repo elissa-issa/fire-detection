@@ -29,3 +29,6 @@ LOG_LOAD_FAILED: Final = "Loading the real %s model failed (%s). Falling back to
 LOG_MODEL_LOADED: Final = "%s model ready (%s)."
 
 BOX_LABEL_TEMPLATE: Final = "{label} {confidence:.0%}"
+
+MONITOR_DEFAULT_SOURCE: Final = "camera-1"
+MONITOR_DEFAULT_FILE_NAME: Final = "frame"
