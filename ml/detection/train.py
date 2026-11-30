@@ -12,15 +12,15 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Train a YOLO fire/smoke detector on D-Fire")
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--out", type=Path, default=Path("runs/yolo"))
-    p.add_argument("--model", default="yolo26s.pt")
-    p.add_argument("--name", default="yolo26s_416")
+    p.add_argument("--model", default="yolo26m.pt")
+    p.add_argument("--name", default="yolo26m_640")
     p.add_argument("--epochs", type=int, default=50)
-    p.add_argument("--imgsz", type=int, default=416)
-    p.add_argument("--batch", type=int, default=16)
+    p.add_argument("--imgsz", type=int, default=640)
+    p.add_argument("--batch", type=int, default=8)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--fraction", type=float, default=1.0)
     p.add_argument("--device", default="auto")
-    p.add_argument("--conf", type=float, default=0.25)
+    p.add_argument("--conf", type=float, default=0.15)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--eval-only", action="store_true")
     return p.parse_args()
@@ -73,13 +73,14 @@ def train(args: argparse.Namespace, data_yaml: Path, device: str) -> None:
 
 
 def image_level_check(model: YOLO, test_df: pd.DataFrame, args: argparse.Namespace, device: str) -> list[str]:
-    has_box: list[bool] = [
-        len(r.boxes) > 0
+    paths = test_df["path"].tolist()
+    has_box: list[bool] = []
+    for i in range(0, len(paths), args.batch):
         for r in model.predict(
-            source=test_df["path"].tolist(), imgsz=args.imgsz, conf=args.conf,
-            device=device, stream=True, verbose=False,
-        )
-    ]
+            source=paths[i:i + args.batch], imgsz=args.imgsz, conf=args.conf,
+            device=device, verbose=False,
+        ):
+            has_box.append(len(r.boxes) > 0)
     df = test_df.assign(has_box=has_box)
     hazard = df["label"] != "neither"
     missed = int((hazard & ~df["has_box"]).sum())
