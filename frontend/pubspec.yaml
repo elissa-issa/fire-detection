@@ -1,3 +1,4 @@
+
 name: fire_detection
 description: "A new Flutter project."
 publish_to: 'none'
@@ -9,6 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  image_picker: ^1.2.4
+  material_ui: ^1.11.1
+  http: ^1.6.0
+  http_parser: ^4.1.2
 
 dev_dependencies:
   flutter_test:
@@ -17,3 +22,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
