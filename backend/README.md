@@ -4,9 +4,9 @@ FastAPI service that runs one image through three stages:
 
 1. **YOLO** detector: fire/smoke boxes. If it finds no boxes, the verdict is `no_fire` and the pipeline stops.
 2. **CNN** classifier: whole-image label (`neither`, `smoke`, `fire`, `fire_smoke`). If YOLO found boxes but the CNN says `neither`, the verdict is `possible_false_alarm`.
-3. **U-Net** segmenter: runs only if the CNN says `fire`/`fire_smoke` or YOLO found a `fire` box. It returns the burning area as a percentage of the image, plus m² when a drone height is given.
+3. **U-Net** segmenter: runs only if the CNN says `fire`/`fire_smoke` or YOLO found a `fire` box. It returns the percentage of image pixels marked as fire. For real U-Net results, `area_m2` is null unless a drone height and both calibrated camera FOV settings are supplied. The estimate assumes a downward-facing camera over flat ground.
 
-Each model has a real and a fake implementation behind the same interface. The defaults are YOLO fake, CNN real and U-Net fake. If the weights for a real model are missing or fail to load, the server logs a warning and uses the fake instead.
+The backend defaults to fake models. To run all three real models, set `USE_FAKE_YOLO=false`, `USE_FAKE_CNN=false`, and `USE_FAKE_UNET=false`. If a requested checkpoint is missing or initialization fails, the server logs a warning and uses the fake instead. Check `/health` for the active models.
 
 ## Setup (Windows, Git Bash)
 
@@ -42,19 +42,17 @@ The tests run with all models set to fake. `tests/test_cnn_real.py` also loads t
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `USE_FAKE_YOLO` / `USE_FAKE_CNN` / `USE_FAKE_UNET` | `true` / `false` / `true` | Choose fake or real per model |
+| `USE_FAKE_YOLO` / `USE_FAKE_CNN` / `USE_FAKE_UNET` | `true` / `true` / `true` | Choose fake or real per model |
 | `YOLO_WEIGHTS_PATH` / `CNN_WEIGHTS_PATH` / `UNET_WEIGHTS_PATH` | `weights/...` | Relative to `app/backend/` |
 | `CNN_TTA` | `false` | Average the CNN softmax over the image and its horizontal mirror |
 | `CAMERA_HFOV_DEG` / `CAMERA_VFOV_DEG` | `84` / `62` | Camera field of view, used for the m² estimate |
 | `MAX_UPLOAD_MB` | `10` | Maximum upload size |
 | `CORS_ORIGINS` | `["*"]` | Allowed origins (JSON list) |
 
-## Plugging in the teammate models
+## Model adapters
 
-- **YOLO**: implement `YoloDetector` in `app/models/yolo.py`. Load the weights in `__init__` and return `list[Detection]` from `predict`.
-- **U-Net**: implement `UNetSegmenter` in `app/models/unet.py`. Return a `Segmentation`, using `app.utils.overlay.mask_overlay`, `mask_area_percent` and `app.utils.area.area_m2_from_percent` (the same helpers the fake uses).
-
-Then set `USE_FAKE_YOLO=false` / `USE_FAKE_UNET=false`. Until they are implemented, `/analyze` returns HTTP 501 if a stub is enabled and its weights file exists.
+- **YOLO**: `YoloDetector` loads YOLO26m, validates the class mapping, and predicts at image size 640 and confidence threshold 0.15. Boxes are returned in source-image pixels.
+- **U-Net**: `UNetSegmenter` calls the shared `ml/segmentation/segment_fire.py` with `weights/unet_best.pth`. Deploy the shared script alongside the backend in the repository layout. The adapter uses the whole-image fire mask and overlay. With a height, the standalone segmenter selects its drone mode. The backend calculation uses height and the configured horizontal and vertical FOV, while the standalone CLI uses sensor width and focal length.
 
 ## Layout
 
