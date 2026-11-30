@@ -151,6 +151,7 @@ void main() {
     await openHome(tester, picker);
     await tester.pumpAndSettle();
     expect(find.text('recovered.png'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   for (final (label, fileName) in [

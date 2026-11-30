@@ -41,10 +41,11 @@ class CnnClassifier:
         self.arch = str(checkpoint["arch"])
         self.img_size = int(checkpoint["img_size"])
         self.tta = tta
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model = timm.create_model(self.arch, pretrained=False, num_classes=len(self.classes))
         state_dict: dict[str, torch.Tensor] = checkpoint["state_dict"]
         self.model.load_state_dict({key.removeprefix("module."): value for key, value in state_dict.items()})
-        self.model.eval()
+        self.model.to(self.device).eval()
 
     def preprocess(self, image: Image.Image) -> torch.Tensor:
         resized = image.convert("RGB").resize((self.img_size, self.img_size), Image.Resampling.BILINEAR)
@@ -53,7 +54,7 @@ class CnnClassifier:
 
     @torch.inference_mode()
     def predict(self, image: Image.Image) -> Classification:
-        batch = self.preprocess(image)
+        batch = self.preprocess(image).to(self.device)
         if self.tta:
             batch = torch.cat([batch, torch.flip(batch, dims=[3])])
         probabilities = torch.softmax(self.model(batch), dim=1).mean(dim=0)

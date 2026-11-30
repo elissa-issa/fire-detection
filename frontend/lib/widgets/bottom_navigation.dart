@@ -13,8 +13,9 @@ class FireScopeBottomNavigation extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(children: [
         _item(Icons.local_fire_department_outlined, 'Analyze', 0),
-        _item(Icons.history, 'History', 1),
-        _item(Icons.info_outline, 'About', 2),
+        _item(Icons.videocam_outlined, 'Monitor', 1),
+        _item(Icons.history, 'History', 2),
+        _item(Icons.info_outline, 'About', 3),
       ]),
     )),
   );

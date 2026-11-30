@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../models/analysis_result.dart';
+import '../models/monitor_event.dart';
 
 class AnalysisApiException implements Exception {
   const AnalysisApiException(this.message);
@@ -63,15 +64,39 @@ class AnalysisApi {
       request.fields['drone_height_m'] = droneHeightM.toString();
     }
     final json = await _send(request);
-    final models = _parse(
-      () => parseAnalysisModels(json['models'] as Map<String, dynamic>),
+    _requireRealModels(
+      _parse(() => parseAnalysisModels(json['models'] as Map<String, dynamic>)),
     );
+    return _parse(() => AnalysisResult.fromJson(json));
+  }
+
+  Future<MonitorEventsPage> monitorEvents({int afterId = 0}) async {
+    final uri = _endpoint(
+      '/monitor/events',
+    ).replace(queryParameters: {'after_id': '$afterId'});
+    final json = await _send(http.Request('GET', uri));
+    final page = _parse<MonitorEventsPage>(
+      () => (
+        lastId: json['last_id'] as int,
+        events: List.unmodifiable(
+          (json['events'] as List).map(
+            (event) => MonitorEvent.fromJson(event as Map<String, dynamic>),
+          ),
+        ),
+      ),
+    );
+    for (final event in page.events) {
+      _requireRealModels(event.analysis.models);
+    }
+    return page;
+  }
+
+  static void _requireRealModels(AnalysisModels models) {
     if ([models.yolo, models.cnn, models.unet].contains(ModelMode.fake)) {
       throw const AnalysisApiException(
         'The server is using demo models. Check the backend model status and retry.',
       );
     }
-    return _parse(() => AnalysisResult.fromJson(json));
   }
 
   static String? imageSubtype(Uint8List bytes) {
