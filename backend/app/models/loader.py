@@ -75,11 +75,16 @@ def load_models(settings: Settings) -> ModelBundle:
         lambda: _build_cnn(settings),
         FakeClassifier,
     )
+    calibrated_fov = {"camera_hfov_deg", "camera_vfov_deg"} <= settings.model_fields_set
     segmenter: Segmenter = _load_or_fake(
         "U-Net",
         settings.use_fake_unet,
         settings.unet_weights_path,
-        lambda: UNetSegmenter(settings.unet_weights_path, hfov, vfov),
+        lambda: UNetSegmenter(
+            settings.unet_weights_path,
+            hfov if calibrated_fov else None,
+            vfov if calibrated_fov else None,
+        ),
         lambda: FakeSegmenter(hfov, vfov),
     )
     return ModelBundle(detector=detector, classifier=classifier, segmenter=segmenter)

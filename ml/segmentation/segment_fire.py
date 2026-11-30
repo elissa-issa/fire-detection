@@ -189,7 +189,7 @@ class FireSegmenter:
             raise FileNotFoundError(f"Model file not found: {weights}\n"
                                     "Download unet_best.pth from the team Drive into backend/weights/.")
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        ck = torch.load(weights, map_location=self.device, weights_only=False)
+        ck = torch.load(weights, map_location="cpu", weights_only=True)
         state = ck["model"] if isinstance(ck, dict) and "model" in ck else ck
         encoder = ck.get("encoder", "resnet34") if isinstance(ck, dict) else "resnet34"
         self.model = smp.Unet(encoder_name=encoder, encoder_weights=None, in_channels=3, classes=1)

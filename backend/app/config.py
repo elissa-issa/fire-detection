@@ -11,10 +11,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
     use_fake_yolo: bool = True
-    use_fake_cnn: bool = False
+    use_fake_cnn: bool = True
     use_fake_unet: bool = True
 
-    yolo_weights_path: Path = Path("weights/yolo_best.pt")
+    yolo_weights_path: Path = Path("weights/yolo26m_640.pt")
     cnn_weights_path: Path = Path("weights/cnn_best.pth")
     unet_weights_path: Path = Path("weights/unet_best.pth")
 

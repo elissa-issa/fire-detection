@@ -19,8 +19,8 @@ ERROR_EMPTY_FILE: Final = "The uploaded file is empty."
 ERROR_INVALID_IMAGE: Final = "The uploaded file could not be read as an image."
 ERROR_MODEL_NOT_IMPLEMENTED: Final = "A required model is not available yet: {detail}"
 
-YOLO_NOT_IMPLEMENTED: Final = "YoloDetector.predict is not implemented yet. Plug the trained YOLO model in app/models/yolo.py."
-UNET_NOT_IMPLEMENTED: Final = "UNetSegmenter.predict is not implemented yet. Plug the trained U-Net model in app/models/unet.py."
+YOLO_INCOMPATIBLE_TASK: Final = "YOLO checkpoint {path} must be a detection model, got task {task!r}."
+YOLO_INCOMPATIBLE_CLASSES: Final = "YOLO checkpoint {path} must map 0 to smoke and 1 to fire, got {names!r}."
 
 CNN_UNKNOWN_CLASS: Final = "Checkpoint class '{name}' is not one of the supported CNN classes."
 
