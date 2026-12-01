@@ -33,7 +33,7 @@ class _FireScopeShellState extends State<FireScopeShell> {
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(index: selected, children: [
       const AnalyzeHomeScreen(),
-      const MonitoringScreen(),
+      MonitoringScreen(onCameraRequested: () => setState(() => selected = 1)),
       HistoryScreen(onAnalyzeAnother: () => setState(() => selected = 0)),
       const AboutScreen(),
     ]),

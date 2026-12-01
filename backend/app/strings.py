@@ -30,5 +30,12 @@ LOG_MODEL_LOADED: Final = "%s model ready (%s)."
 
 BOX_LABEL_TEMPLATE: Final = "{label} {confidence:.0%}"
 
-MONITOR_DEFAULT_SOURCE: Final = "camera-1"
-MONITOR_DEFAULT_FILE_NAME: Final = "frame"
+ERROR_CAMERA_NOT_FOUND: Final = "Camera '{camera_id}' does not exist."
+ERROR_ALERT_NOT_FOUND: Final = "Alert {alert_id} does not exist."
+ERROR_DUPLICATE_CAMERA: Final = "Camera id '{camera_id}' is listed more than once in {path}."
+
+LOG_CAMERAS_MISSING: Final = "Camera list %s not found. Monitoring has no cameras."
+LOG_CAMERA_SOURCE_MISSING: Final = "Video for camera %s not found at %s."
+LOG_CAMERA_UNAVAILABLE: Final = "Camera %s could not be opened. Retrying in %.0f s."
+LOG_CAMERA_ANALYSIS_FAILED: Final = "Analysis of camera %s failed: %s"
+LOG_CAMERA_ALERT: Final = "Alert #%d: %s on camera %s."

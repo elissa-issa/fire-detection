@@ -1,0 +1,5 @@
+[
+  {"id": "CAM-01", "name": "Forest Camera 1", "type": "cctv", "source": "testpos11.827.avi"},
+  {"id": "CAM-02", "name": "Forest Camera 2", "type": "cctv", "source": "testneg09.815.avi"},
+  {"id": "UAV-01", "name": "Drone 1", "type": "drone", "source": "testpos02.818.avi"}
+]

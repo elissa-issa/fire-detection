@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import strings
 from app.config import Settings, get_settings
 from app.models.loader import load_models
-from app.monitor import MonitorLog
+from app.monitor import MonitorService
 from app.pipeline import AnalysisPipeline
 from app.routes import router
 
@@ -22,8 +22,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = resolved
         app.state.models = bundle
         app.state.pipeline = AnalysisPipeline(bundle.detector, bundle.classifier, bundle.segmenter)
-        app.state.monitor = MonitorLog(resolved.monitor_capacity)
-        yield
+        monitor = MonitorService.from_settings(resolved, load_models(resolved))
+        app.state.monitor = monitor
+        if resolved.monitor_enabled:
+            monitor.start()
+        try:
+            yield
+        finally:
+            monitor.stop()
 
     app = FastAPI(title=strings.APP_TITLE, description=strings.APP_DESCRIPTION, lifespan=lifespan)
     app.add_middleware(

@@ -1,21 +1,23 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import StreamingResponse
 
 from app import strings
 from app.config import Settings
 from app.models.loader import ModelBundle
-from app.monitor import MonitorLog
+from app.monitor import MJPEG_MEDIA_TYPE, MonitorService, mjpeg_stream
 from app.pipeline import AnalysisPipeline
 from app.presenter import build_analyze_response, model_status
 from app.schemas import (
+    AlertOut,
+    AlertsResponse,
     AnalyzeParams,
     AnalyzeResponse,
+    CameraDetailOut,
+    CamerasResponse,
     ErrorResponse,
     HealthResponse,
-    MonitorEventOut,
-    MonitorEventsResponse,
-    MonitorFrameParams,
 )
 from app.utils.image_io import ALLOWED_CONTENT_TYPES, InvalidImageError, decode_image
 
@@ -44,8 +46,8 @@ def get_pipeline(request: Request) -> AnalysisPipeline:
     return pipeline
 
 
-def get_monitor(request: Request) -> MonitorLog:
-    monitor: MonitorLog = request.app.state.monitor
+def get_monitor(request: Request) -> MonitorService:
+    monitor: MonitorService = request.app.state.monitor
     return monitor
 
 
@@ -101,22 +103,51 @@ def analyze(
     return run_analysis(file, params.drone_height_m, settings, bundle, pipeline)
 
 
-@router.post("/monitor/frames", response_model=MonitorEventOut, responses=ERROR_RESPONSES)
-def monitor_frame(
-    file: Annotated[UploadFile, File()],
-    params: Annotated[MonitorFrameParams, Form()],
-    settings: Annotated[Settings, Depends(get_settings_state)],
-    bundle: Annotated[ModelBundle, Depends(get_bundle)],
-    pipeline: Annotated[AnalysisPipeline, Depends(get_pipeline)],
-    monitor: Annotated[MonitorLog, Depends(get_monitor)],
-) -> MonitorEventOut:
-    analysis = run_analysis(file, params.drone_height_m, settings, bundle, pipeline)
-    return monitor.add(params.source, file.filename or strings.MONITOR_DEFAULT_FILE_NAME, analysis)
+NOT_FOUND_RESPONSES: dict[int | str, dict[str, object]] = {404: {"model": ErrorResponse}}
 
 
-@router.get("/monitor/events", response_model=MonitorEventsResponse)
-def monitor_events(
-    monitor: Annotated[MonitorLog, Depends(get_monitor)],
+@router.get("/monitor/cameras", response_model=CamerasResponse)
+def monitor_cameras(monitor: Annotated[MonitorService, Depends(get_monitor)]) -> CamerasResponse:
+    return monitor.cameras()
+
+
+@router.get("/monitor/cameras/{camera_id}", response_model=CameraDetailOut, responses=NOT_FOUND_RESPONSES)
+def monitor_camera(camera_id: str, monitor: Annotated[MonitorService, Depends(get_monitor)]) -> CameraDetailOut:
+    camera = monitor.camera(camera_id)
+    if camera is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, strings.ERROR_CAMERA_NOT_FOUND.format(camera_id=camera_id))
+    return camera
+
+
+@router.get(
+    "/monitor/cameras/{camera_id}/stream",
+    response_class=StreamingResponse,
+    responses={200: {"content": {MJPEG_MEDIA_TYPE: {}}}, **NOT_FOUND_RESPONSES},
+)
+def monitor_camera_stream(
+    camera_id: str, monitor: Annotated[MonitorService, Depends(get_monitor)]
+) -> StreamingResponse:
+    feed = monitor.feed(camera_id)
+    if feed is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, strings.ERROR_CAMERA_NOT_FOUND.format(camera_id=camera_id))
+    return StreamingResponse(
+        mjpeg_stream(feed),
+        media_type=MJPEG_MEDIA_TYPE,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/monitor/alerts", response_model=AlertsResponse)
+def monitor_alerts(
+    monitor: Annotated[MonitorService, Depends(get_monitor)],
     after_id: Annotated[int, Query(ge=0)] = 0,
-) -> MonitorEventsResponse:
-    return monitor.after(after_id)
+) -> AlertsResponse:
+    return monitor.alerts_after(after_id)
+
+
+@router.post("/monitor/alerts/{alert_id}/ack", response_model=AlertOut, responses=NOT_FOUND_RESPONSES)
+def monitor_acknowledge(alert_id: int, monitor: Annotated[MonitorService, Depends(get_monitor)]) -> AlertOut:
+    alert = monitor.acknowledge(alert_id)
+    if alert is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, strings.ERROR_ALERT_NOT_FOUND.format(alert_id=alert_id))
+    return alert

@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import '../themes/app_theme.dart';
 
 class FireScopeHeader extends StatelessWidget {
-  const FireScopeHeader({super.key, this.subtitle = 'ANALYZE'});
+  const FireScopeHeader({super.key, this.subtitle = 'ANALYZE', this.trailing});
   final String subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -12,15 +13,17 @@ class FireScopeHeader extends StatelessWidget {
     child: Row(children: [
       const Icon(Icons.local_fire_department, size: 29, color: FireScopeColors.primary),
       const SizedBox(width: 8),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('FireScope', style: TextStyle(fontWeight: FontWeight.w800, color: FireScopeColors.text, fontSize: 22)),
-        Text(subtitle, style: const TextStyle(fontSize: 10, letterSpacing: 1.2, color: FireScopeColors.secondaryText)),
-      ]),
-      const Spacer(),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('FireScope', maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontWeight: FontWeight.w800, color: FireScopeColors.text, fontSize: 22)),
+        Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 10, letterSpacing: 1.2, color: FireScopeColors.secondaryText)),
+      ])),
       const Icon(Icons.circle, size: 8, color: FireScopeColors.primary),
       const SizedBox(width: 5),
       const Text('Ready', style: TextStyle(fontSize: 12, color: FireScopeColors.secondaryText)),
       const SizedBox(width: 12),
+      if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
       const CircleAvatar(radius: 17, backgroundColor: FireScopeColors.primary,
         child: Icon(Icons.person_outline, color: Colors.white, size: 19)),
     ]),

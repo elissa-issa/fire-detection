@@ -3,7 +3,9 @@
 Flutter app for the FireScope backend.
 
 - **Analyze**: take or upload a photo and send it to `POST /analyze`.
-- **Monitor**: poll `GET /monitor/events` every 3 seconds while monitoring is on and show a notification for each new fire or smoke alert. Feed it with `backend/scripts/simulate_feed.py`.
+- **Monitor**: a live dashboard of the cameras in `backend/cameras.json`. Each card plays the camera's MJPEG stream (`GET /monitor/cameras/{id}/stream`) and shows its status. The app polls `GET /monitor/cameras` and `GET /monitor/alerts` every 2 seconds and shows a notification when a camera changes to smoke or fire. Tapping the notification opens that camera. When notifications are unavailable (for example on web), an in-app banner is shown instead. Notifications only arrive while the app is running.
+
+Video is decoded in Dart from the MJPEG stream, so no video plugin is needed. On web the stream is read with `fetch_client`, because the default browser client of `package:http` waits for the whole response.
 
 ## Backend URL
 

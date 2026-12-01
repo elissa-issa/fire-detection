@@ -6,7 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../models/analysis_result.dart';
-import '../models/monitor_event.dart';
+import '../models/monitor_camera.dart';
+import 'mjpeg_decoder.dart';
+import 'stream_client.dart';
 
 class AnalysisApiException implements Exception {
   const AnalysisApiException(this.message);
@@ -70,25 +72,52 @@ class AnalysisApi {
     return _parse(() => AnalysisResult.fromJson(json));
   }
 
-  Future<MonitorEventsPage> monitorEvents({int afterId = 0}) async {
+  Future<CamerasSnapshot> cameras() async {
+    final json = await _send(http.Request('GET', _endpoint('/monitor/cameras')));
+    final snapshot = _parse(() => CamerasSnapshot.fromJson(json));
+    _requireRealModels(snapshot.models);
+    return snapshot;
+  }
+
+  Future<MonitorCamera> camera(String id) async {
+    final json = await _send(
+      http.Request('GET', _endpoint('/monitor/cameras/${Uri.encodeComponent(id)}')),
+    );
+    return _parse(() => MonitorCamera.fromJson(json));
+  }
+
+  Future<AlertsPage> alerts({int afterId = 0}) async {
     final uri = _endpoint(
-      '/monitor/events',
+      '/monitor/alerts',
     ).replace(queryParameters: {'after_id': '$afterId'});
     final json = await _send(http.Request('GET', uri));
-    final page = _parse<MonitorEventsPage>(
-      () => (
-        lastId: json['last_id'] as int,
-        events: List.unmodifiable(
-          (json['events'] as List).map(
-            (event) => MonitorEvent.fromJson(event as Map<String, dynamic>),
-          ),
-        ),
-      ),
+    return _parse(() => AlertsPage.fromJson(json));
+  }
+
+  Future<MonitorAlert> acknowledgeAlert(int id) async {
+    final json = await _send(
+      http.Request('POST', _endpoint('/monitor/alerts/$id/ack')),
     );
-    for (final event in page.events) {
-      _requireRealModels(event.analysis.models);
+    return _parse(() => MonitorAlert.fromJson(json));
+  }
+
+  Stream<Uint8List> cameraFrames(String streamPath) async* {
+    final streamClient = client ?? createStreamClient();
+    try {
+      final response = await streamClient.send(
+        http.Request('GET', _endpoint(streamPath)),
+      );
+      if (response.statusCode != 200) {
+        throw AnalysisApiException(
+          'The camera stream returned HTTP ${response.statusCode}.',
+        );
+      }
+      yield* MjpegDecoder.frames(response.stream);
+    } on http.ClientException {
+      throw const AnalysisApiException('The camera stream is not reachable.');
+    } finally {
+      if (client == null) streamClient.close();
     }
-    return page;
   }
 
   static void _requireRealModels(AnalysisModels models) {

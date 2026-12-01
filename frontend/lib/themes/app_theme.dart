@@ -10,6 +10,7 @@ class FireScopeColors {
   static const lavenderLight = Color(0xFFF2F3FF);
   static const safe = Color(0xFF14985D);
   static const danger = Color(0xFFCF3034);
+  static const dangerSoft = Color(0xFFFFF1F1);
 }
 
 ThemeData buildFireScopeTheme() => ThemeData(

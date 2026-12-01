@@ -3,16 +3,15 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app import strings
 from app.models.types import BoxLabel, CnnLabel, ModelKind, Verdict
+
+CameraType = Literal["cctv", "drone"]
+CameraStatus = Literal["safe", "smoke", "fire"]
+AlertStatus = Literal["smoke", "fire"]
 
 
 class AnalyzeParams(BaseModel):
     drone_height_m: float | None = Field(default=None, gt=0)
-
-
-class MonitorFrameParams(AnalyzeParams):
-    source: str = Field(default=strings.MONITOR_DEFAULT_SOURCE, min_length=1, max_length=64)
 
 
 class BoxOut(BaseModel):
@@ -64,18 +63,59 @@ class AnalyzeResponse(BaseModel):
     models: ModelStatusOut
 
 
-class MonitorEventOut(BaseModel):
+class CameraConfig(BaseModel):
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,32}$")
+    name: str = Field(min_length=1, max_length=64)
+    type: CameraType
+    source: str = Field(min_length=1)
+    location: str | None = Field(default=None, max_length=64)
+
+
+class CameraDetectionOut(BaseModel):
+    at: datetime
+    verdict: Verdict
+    status: CameraStatus
+    confidence: float | None
+    boxes: int
+
+
+class CameraOut(BaseModel):
+    id: str
+    name: str
+    type: CameraType
+    location: str | None
+    online: bool
+    status: CameraStatus
+    active_alert_id: int | None
+    last_detection: CameraDetectionOut | None
+    updated_at: datetime | None
+    stream_url: str
+
+
+class CameraDetailOut(CameraOut):
+    recent_detections: list[CameraDetectionOut]
+
+
+class CamerasResponse(BaseModel):
+    server_time: datetime
+    models: ModelStatusOut
+    cameras: list[CameraOut]
+
+
+class AlertOut(BaseModel):
     id: int
-    source: str
-    file_name: str
-    received_at: datetime
-    alert: bool
-    analysis: AnalyzeResponse
+    camera_id: str
+    camera_name: str
+    status: AlertStatus
+    confidence: float | None
+    created_at: datetime
+    acknowledged: bool
 
 
-class MonitorEventsResponse(BaseModel):
+class AlertsResponse(BaseModel):
     last_id: int
-    events: list[MonitorEventOut]
+    unacknowledged: int
+    alerts: list[AlertOut]
 
 
 class HealthResponse(BaseModel):
