@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/analysis_history.dart';
 import '../services/analysis_api.dart';
+import '../widgets/firescope_header.dart';
 import 'fire_detected_screen.dart';
 import 'no_fire_screen.dart';
 
@@ -79,59 +80,35 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: dark),
-          onPressed: goBack,
-        ),
-        title: const Row(
-          children: [
-            Icon(Icons.local_fire_department, color: orange),
-            SizedBox(width: 10),
-            Text(
-              'Incident Details',
-              style: TextStyle(
-                color: dark,
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
+      body: Column(
+        children: [
+          FireScopeHeader(onBack: goBack),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      buildVerificationHeader(),
+                      const SizedBox(height: 16),
+                      buildImagePreview(),
+                      const SizedBox(height: 18),
+                      buildInformationCards(),
+                      const SizedBox(height: 18),
+                      buildInformationPanel(),
+                      const SizedBox(height: 28),
+                      buildActionButtons(),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: orange,
-              child: Icon(Icons.person_outline, color: Colors.white),
             ),
           ),
         ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                buildVerificationHeader(),
-                const SizedBox(height: 16),
-                buildImagePreview(),
-                const SizedBox(height: 18),
-                buildInformationCards(),
-                const SizedBox(height: 18),
-                buildInformationPanel(),
-                const SizedBox(height: 28),
-                buildActionButtons(),
-                const SizedBox(height: 30),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

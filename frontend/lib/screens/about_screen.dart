@@ -8,7 +8,7 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    const FireScopeHeader(subtitle: 'ABOUT'),
+    const FireScopeHeader(),
     Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480),
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 24, 18, 30), children: [
         const Center(child: CircleAvatar(radius: 37, backgroundColor: FireScopeColors.primarySoft,

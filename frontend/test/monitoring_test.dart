@@ -10,6 +10,7 @@ import 'package:fire_detection/services/analysis_api.dart';
 import 'package:fire_detection/services/mjpeg_decoder.dart';
 import 'package:fire_detection/widgets/camera_widgets.dart';
 import 'package:fire_detection/widgets/firescope_cards.dart';
+import 'package:fire_detection/widgets/firescope_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -175,6 +176,8 @@ void main() {
     await pumpMonitor(tester, backend, notifier);
 
     expect(notifier.shown, isEmpty);
+    expect(find.descendant(of: find.byType(FireScopeHeaderBell), matching: find.text('1')), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_none), findsOneWidget);
     expect(find.text('Fire detected'), findsOneWidget);
     expect(find.text('Safe'), findsNWidgets(2));
     expect(find.text('2 / 3'), findsOneWidget);

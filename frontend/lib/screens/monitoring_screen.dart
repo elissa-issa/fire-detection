@@ -179,16 +179,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
     final cameras = snapshot == null ? const <MonitorCamera>[] : _sorted(snapshot.cameras);
     final online = cameras.where((camera) => camera.online).length;
     return Column(children: [
-      FireScopeHeader(subtitle: 'MONITORING', trailing: IconButton(
-        tooltip: 'Alerts',
-        onPressed: _showAlerts,
-        icon: Badge(
-          isLabelVisible: _unacknowledged > 0,
-          backgroundColor: FireScopeColors.danger,
-          label: Text('$_unacknowledged'),
-          child: const Icon(Icons.notifications_outlined, color: FireScopeColors.text),
-        ),
-      )),
+      FireScopeHeader(trailing: FireScopeHeaderBell(count: _unacknowledged, onPressed: _showAlerts)),
       Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480),
         child: ListView(padding: const EdgeInsets.fromLTRB(18, 20, 18, 30), children: [
           const Text('Monitoring', style: TextStyle(fontSize: 28, color: FireScopeColors.text,
