@@ -97,7 +97,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 Expanded(child: Text(camera.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: FireScopeColors.text))),
                 const SizedBox(width: 8),
-                Flexible(child: CameraStatusChip(status: camera.status)),
+                Flexible(child: Align(alignment: Alignment.centerRight, child: CameraStatusChip(status: camera.status))),
               ]),
               const SizedBox(height: 14),
               _TileRows(tiles: [

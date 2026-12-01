@@ -260,7 +260,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                   style: const TextStyle(fontSize: 12, color: FireScopeColors.secondaryText)),
               ])),
               const SizedBox(width: 8),
-              Flexible(child: CameraStatusChip(status: camera.status)),
+              Flexible(child: Align(alignment: Alignment.centerRight, child: CameraStatusChip(status: camera.status))),
             ])),
             if (alertId != null) ...[
               const SizedBox(height: 10),
