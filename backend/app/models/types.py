@@ -8,6 +8,7 @@ from PIL import Image
 BoxLabel = Literal["fire", "smoke"]
 CnnLabel = Literal["neither", "smoke", "fire", "fire_smoke"]
 Verdict = Literal["no_fire", "smoke", "fire", "fire_smoke", "possible_false_alarm"]
+Severity = Literal["none", "low", "medium", "high"]
 ModelKind = Literal["real", "fake"]
 
 CNN_LABELS: tuple[CnnLabel, ...] = ("neither", "smoke", "fire", "fire_smoke")
@@ -36,3 +37,4 @@ class Segmentation:
     overlay: Image.Image
     area_percent: float
     area_m2: float | None
+    severity: Severity | None = None

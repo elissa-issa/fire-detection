@@ -20,6 +20,7 @@ class UNetSegmenter:
             raise ImportError(f"Could not locate the U-Net inference module at {source}")
         module = module_from_spec(spec)
         spec.loader.exec_module(module)
+        self.severity = module.severity
         self.segmenter = module.FireSegmenter(weights_path)
         self.hfov_deg = hfov_deg
         self.vfov_deg = vfov_deg
@@ -35,4 +36,6 @@ class UNetSegmenter:
             overlay=Image.fromarray(result["overlay"]),
             area_percent=area_percent,
             area_m2=area_m2,
+            # Recomputed because area_m2 here comes from the backend FOV, not from the segmenter.
+            severity=self.severity(area_percent, area_m2),
         )

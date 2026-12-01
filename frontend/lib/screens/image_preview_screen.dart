@@ -59,7 +59,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
   static const Color orange = Color(0xFFA23A00);
   static const Color background = Color(0xFFFAF8FF);
   static const Color dark = Color(0xFF131B2E);
-  static const Color lightBlue = Color(0xFFF2F3FF);
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -121,10 +120,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                 buildVerificationHeader(),
                 const SizedBox(height: 16),
                 buildImagePreview(),
-                const SizedBox(height: 18),
-                buildInformationCards(),
-                const SizedBox(height: 18),
-                buildInformationPanel(),
                 const SizedBox(height: 28),
                 buildActionButtons(),
                 const SizedBox(height: 30),
@@ -253,136 +248,6 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                 color: Colors.white,
                 fontSize: 11,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildInformationCards() {
-    return Row(
-      children: [
-        Expanded(
-          child: buildDetailCard(
-            Icons.aspect_ratio,
-            'Resolution',
-            'Pending',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: buildDetailCard(
-            Icons.wb_sunny_outlined,
-            'Lighting',
-            'Not assessed',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: buildDetailCard(
-            Icons.center_focus_strong,
-            'Target Field',
-            'Not assessed',
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget buildDetailCard(
-    IconData icon,
-    String title,
-    String value,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 13,
-        horizontal: 5,
-      ),
-      decoration: BoxDecoration(
-        color: lightBlue,
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: orange, size: 20),
-          const SizedBox(height: 5),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF5A4138),
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: dark,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildInformationPanel() {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x09000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFDBCE),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.verified_outlined,
-              color: orange,
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Image Ready for Review',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: dark,
-                  ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Review your selected image before sending it for analysis.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF5A4138),
-                    height: 1.5,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
