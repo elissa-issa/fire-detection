@@ -18,7 +18,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    const FireScopeHeader(subtitle: 'HISTORY'),
+    const FireScopeHeader(),
     Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480),
       child: ValueListenableBuilder<List<SavedAnalysis>>(
         valueListenable: AnalysisHistory.entries,

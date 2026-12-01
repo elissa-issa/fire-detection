@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/analysis_api.dart';
+import '../widgets/firescope_header.dart';
 import 'image_preview_screen.dart';
 
 class AnalyzeHomeScreen extends StatefulWidget {
@@ -108,7 +109,7 @@ class _AnalyzeHomeScreenState extends State<AnalyzeHomeScreen> {
             constraints: const BoxConstraints(maxWidth: 450),
             child: Column(
               children: [
-                _buildHeader(),
+                const FireScopeHeader(),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(20),
@@ -168,41 +169,6 @@ class _AnalyzeHomeScreenState extends State<AnalyzeHomeScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 18,
-      ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFEEEEEE)),
-        ),
-      ),
-      child: const Row(
-        children: [
-          Icon(
-            Icons.local_fire_department,
-            color: orange,
-            size: 30,
-          ),
-          SizedBox(width: 10),
-          Text(
-            'FireScope',
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-              color: dark,
-            ),
-          ),
-          Spacer(),
-          Icon(Icons.notifications_none, color: dark),
-        ],
       ),
     );
   }
