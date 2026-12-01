@@ -117,7 +117,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    const FireScopeHeader(subtitle: 'MONITORING'),
+    const FireScopeHeader(),
     Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480),
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 20, 18, 30), children: [
         const Text('Monitoring', style: TextStyle(fontSize: 28, color: FireScopeColors.text,
