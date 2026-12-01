@@ -13,6 +13,8 @@ enum AnalysisVerdict {
   final String title;
 }
 
+enum FireSeverity { none, low, medium, high }
+
 typedef Detection = ({
   double x1,
   double y1,
@@ -29,6 +31,7 @@ typedef Classification = ({
 typedef Segmentation = ({
   double areaPercent,
   double? areaM2,
+  FireSeverity? severity,
   Uint8List overlay,
 });
 typedef AnalysisTimings = ({
@@ -116,6 +119,7 @@ class AnalysisResult {
     return (
       areaPercent: _number(json['area_percent']),
       areaM2: (json['area_m2'] as num?)?.toDouble(),
+      severity: FireSeverity.values.asNameMap()[json['severity']],
       overlay: base64Decode(json['overlay_png_base64'] as String),
     );
   }

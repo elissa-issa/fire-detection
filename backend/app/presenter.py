@@ -49,6 +49,7 @@ def build_analyze_response(
         else SegmentationOut(
             area_percent=segmentation.area_percent,
             area_m2=segmentation.area_m2,
+            severity=segmentation.severity,
             overlay_png_base64=encode_png_base64(segmentation.overlay),
         ),
         annotated_image_png_base64=encode_png_base64(result.annotated),

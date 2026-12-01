@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app import strings
-from app.models.types import BoxLabel, CnnLabel, ModelKind, Verdict
+from app.models.types import BoxLabel, CnnLabel, ModelKind, Severity, Verdict
 
 
 class AnalyzeParams(BaseModel):
@@ -33,6 +33,7 @@ class ClassificationOut(BaseModel):
 class SegmentationOut(BaseModel):
     area_percent: float
     area_m2: float | None
+    severity: Severity | None
     overlay_png_base64: str
 
 

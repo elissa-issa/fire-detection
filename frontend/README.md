@@ -13,8 +13,9 @@ The default is `http://127.0.0.1:8000`. Override it with `--dart-define=FIRESCOP
 |---|---|
 | Android emulator | `flutter run --dart-define=FIRESCOPE_API_URL=http://10.0.2.2:8000` |
 | Android phone over USB | `adb reverse tcp:8000 tcp:8000`, then `flutter run` |
+| Android phone on the same Wi-Fi | `flutter run --dart-define=FIRESCOPE_API_URL=http://<laptop-ip>:8000` |
 | Windows / web | `flutter run -d windows` or `flutter run -d chrome` |
 
-Debug builds allow plain HTTP only to `127.0.0.1` and `10.0.2.2` (`android/app/src/debug/res/xml/debug_network_security.xml`).
+Only debug builds allow plain HTTP (`android/app/src/debug/res/xml/debug_network_security.xml`).
 
 On Windows, building with plugins requires Developer Mode (`start ms-settings:developers`).

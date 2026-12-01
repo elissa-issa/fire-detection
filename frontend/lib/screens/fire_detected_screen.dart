@@ -45,6 +45,7 @@ class _FireDetectedScreenState extends State<FireDetectedScreen> {
     final uncertain = result.verdict == AnalysisVerdict.possibleFalseAlarm;
     final accent = uncertain ? FireScopeColors.primary : FireScopeColors.danger;
     final area = segmentation?.areaM2;
+    final severity = segmentation?.severity;
     final topConfidence = result.detections.isEmpty
         ? null
         : result.detections.map((box) => box.confidence).reduce(math.max);
@@ -104,6 +105,14 @@ class _FireDetectedScreenState extends State<FireDetectedScreen> {
                   ),
                 ),
               ),
+              if (segmentation != null && severity != null) ...[
+                const SizedBox(height: 10),
+                _SeverityLabel(
+                  severity: severity,
+                  areaPercent: segmentation.areaPercent,
+                  areaM2: segmentation.areaM2,
+                ),
+              ],
               const SizedBox(height: 15),
               FireScopeCard(
                 child: Row(
@@ -237,6 +246,46 @@ class _FireDetectedScreenState extends State<FireDetectedScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SeverityLabel extends StatelessWidget {
+  const _SeverityLabel({
+    required this.severity,
+    required this.areaPercent,
+    this.areaM2,
+  });
+  final FireSeverity severity;
+  final double areaPercent;
+  final double? areaM2;
+
+  @override
+  Widget build(BuildContext context) {
+    final area = areaM2;
+    final (background, foreground) = switch (severity) {
+      FireSeverity.none => (Colors.grey.shade700, Colors.white),
+      FireSeverity.low => (Colors.yellow.shade600, FireScopeColors.text),
+      FireSeverity.medium => (Colors.orange, FireScopeColors.text),
+      FireSeverity.high => (FireScopeColors.danger, Colors.white),
+    };
+    final percent = areaPercent > 0 && areaPercent < .1
+        ? '<0.1'
+        : areaPercent.toStringAsFixed(1);
+    final squareMetres = area != null && area.isFinite && area >= 0
+        ? ' (${area.toStringAsFixed(1)} m²)'
+        : '';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        'Severity: ${severity.name.toUpperCase()} — '
+        'fire covers $percent% of the image$squareMetres',
+        style: TextStyle(color: foreground, fontWeight: FontWeight.bold),
       ),
     );
   }

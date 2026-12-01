@@ -15,6 +15,7 @@ result is a dict:
     fire_pixels   number of fire pixels
     area_percent  % of the image that is fire
     area_m2       burning area in m2, or None if altitude / camera are not given
+    severity      "none", "low", "medium" or "high" (a simple rule on area_m2 / area_percent)
     overlay_png   the overlay encoded as PNG bytes (ready to send to the frontend)
 
 Test from the command line (inside ml/segmentation, with (.venv) active):
@@ -56,6 +57,13 @@ DRONE_MIN_SIDE = 2500        # in "auto" mode, photos at least this big are trea
 BOX_MARGIN = 0.15            # fire_boxes are enlarged by 15% of their size before filtering
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+# Fire severity: below MEDIUM = "low", from MEDIUM to HIGH (both included) = "medium", above HIGH = "high"
+SEVERITY_MEDIUM_M2 = 100.0         # used when the burning area in m2 is known
+SEVERITY_HIGH_M2 = 1000.0
+SEVERITY_MEDIUM_PERCENT = 1.0      # used otherwise (% of the image)
+SEVERITY_HIGH_PERCENT = 10.0
+
 DEFAULT_WEIGHTS = Path(__file__).resolve().parents[2] / "backend" / "weights" / "unet_best.pth"
 
 # Camera presets: (sensor width in mm, focal length in mm)
@@ -174,6 +182,20 @@ def area_m2(fire_pixels: int, image_width_px: int, altitude_m: float,
     return fire_pixels * gsd * gsd
 
 
+def severity(area_percent: float, area_m2: float | None = None) -> str:
+    """Fire severity level: "none", "low", "medium" or "high".
+    Uses the real area (m2) when it is known, otherwise the % of the image that is fire."""
+    if area_percent == 0:
+        return "none"
+    if area_m2 is not None:
+        value, medium, high = area_m2, SEVERITY_MEDIUM_M2, SEVERITY_HIGH_M2
+    else:
+        value, medium, high = area_percent, SEVERITY_MEDIUM_PERCENT, SEVERITY_HIGH_PERCENT
+    if value < medium:
+        return "low"
+    return "medium" if value <= high else "high"
+
+
 def encode_png(img_rgb: np.ndarray) -> bytes:
     ok, buf = cv2.imencode(".png", cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR) if img_rgb.ndim == 3 else img_rgb)
     if not ok:
@@ -276,6 +298,8 @@ class FireSegmenter:
         if altitude_m and focal_length_mm and sensor_width_mm:
             result["area_m2"] = area_m2(fire_pixels, w, altitude_m, focal_length_mm, sensor_width_mm)
 
+        result["severity"] = severity(result["area_percent"], result["area_m2"])
+
         result["overlay"] = make_overlay(img, mask)
         result["overlay_png"] = encode_png(result["overlay"])
         return result
@@ -324,8 +348,8 @@ def main():
     print(f"Model loaded on {seg.device}\n")
     args.out.mkdir(parents=True, exist_ok=True)
 
-    print(f"{'photo':<34}{'mode':<8}{'fire %':>8}{'m2':>10}")
-    print("-" * 60)
+    print(f"{'photo':<34}{'mode':<8}{'fire %':>8}{'m2':>10}{'severity':>10}")
+    print("-" * 70)
     for photo in photos:
         try:
             r = seg.predict(photo, altitude_m=args.altitude, camera=args.camera,
@@ -334,7 +358,7 @@ def main():
             print(f"{photo.name[:33]:<34}skipped: {e}")
             continue
         m2 = f"{r['area_m2']:,.1f}" if r["area_m2"] is not None else "-"
-        print(f"{photo.name[:33]:<34}{r['mode']:<8}{r['area_percent']:>7.2f}%{m2:>10}")
+        print(f"{photo.name[:33]:<34}{r['mode']:<8}{r['area_percent']:>7.2f}%{m2:>10}{r['severity']:>10}")
         (args.out / f"{photo.stem}_overlay.png").write_bytes(r["overlay_png"])
         (args.out / f"{photo.stem}_mask.png").write_bytes(encode_png(r["mask"]))
         label = f"{photo.name}   fire: {r['area_percent']:.2f}%   mode: {r['mode']}"
